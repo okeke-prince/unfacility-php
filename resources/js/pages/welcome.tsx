@@ -1,12 +1,12 @@
 import React, { useRef } from 'react';
 import { ToastContainer } from 'react-toastify';
-import {Popup} from 'reactjs-popup'; 
-
+import { Popup } from 'reactjs-popup';
 
 import ContactSection from '../components/ContactSection';
 import ContractEstimate from '../components/Contract';
 
 export default function Welcome() {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const popupRef = useRef<any>(null);
 
     const closePopup = () => {
@@ -42,7 +42,7 @@ export default function Welcome() {
                     </div>
                 </div>
 
-                <div className="flex flex-col justify-end pb-15 space-y-4 md:col-start-6 md:col-end-8">
+                <div className="flex flex-col justify-end space-y-4 pb-15 md:col-start-6 md:col-end-8">
                     <Popup
                         ref={popupRef}
                         trigger={
@@ -54,17 +54,24 @@ export default function Welcome() {
                         nested
                         closeOnDocumentClick
                         contentStyle={{
-                            width: '30%',
+                            width: '90%',
                             maxWidth: '900px',
-                            padding: '0',
+                            margin: 'auto',
                             border: 'none',
-                            borderRadius: '1rem',
-                            maxHeight: '95vh',
+                            padding: '0',
+                            maxHeight: '90vh',
                             overflow: 'auto',
+                            borderRadius: '8px',
+                            // Remove display flex properties from contentStyle
                         }}
-                        overlayStyle={{ background: 'rgba(0, 0, 0, 0.7)' }}
+                        overlayStyle={{
+                            background: 'rgba(0, 0, 0, 0.7)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}
                     >
-                        <div className="relative rounded-2xl bg-white">
+                        <div className="relative bg-white">
                             <button
                                 type="button"
                                 onClick={closePopup}

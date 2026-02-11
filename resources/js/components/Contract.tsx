@@ -1,7 +1,8 @@
 "use client";
-import { useForm } from "@inertiajs/react";
+// import { useForm } from "@inertiajs/react";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { ToastContainer, toast } from 'react-toastify';
 
 export default function ContractEstimate() {
   const [squareMeters, setSquareMeters] = useState("");
@@ -49,6 +50,8 @@ export default function ContractEstimate() {
     { value: "standard", label: "Standard" },
     { value: "deep", label: "Deep" },
   ];
+
+  
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -145,7 +148,7 @@ export default function ContractEstimate() {
       console.log('Server response:', result);
 
       if (result.success) {
-        alert('Quote request submitted successfully! We will contact you soon.');
+        toast("Quote request submitted successfully! We will contact you soon.");
 
         // Reset form
         setSelectedService("Select a service");
@@ -169,28 +172,40 @@ export default function ContractEstimate() {
       } else {
         alert('Error: ' + (result.message || 'Unknown error'));
       }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
-      console.error('Network error:', error);
-      alert('Failed to submit quote request. Please check your internet connection and try again.');
+      toast.warn("Failed to submit quote request. Please check your internet connection and try again.");
     }
   };
 
   return (
-    <div className="min-h-[500px] w-full bg-[#C4DFFF] py-8 px-4">
+    <div className="min-h-screen w-full bg-[#C4DFFF] py-8 px-4">
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick={false}
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="dark"
+      />
       <div className="mx-auto max-w-2xl">
         {/* Header */}
         <div className="text-center text-white mb-4">
-          <h1 className="text-4xl md:text-3xl text-gray-700 font-bold mb-5">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl text-gray-700 font-bold mb-5 px-2">
             BUILDING CLEANING QUOTE REQUEST
           </h1>
         </div>
 
         {/* Form Card */}
-        <div className="bg-white grid grid-cols-2 gap-4 p-6 rounded-lg shadow-lg">
-        <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
+        <div className="bg-white grid grid-cols-1 md:grid-cols-2 gap-4 p-4 sm:p-6 rounded-lg shadow-lg">
+          <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
 
           {/* Services Dropdown */}
-          <div className="col-span-2">
+          <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Services *
             </label>
@@ -201,10 +216,12 @@ export default function ContractEstimate() {
                   errors.service ? "border-red-500" : "border-gray-300"
                 }`}
               >
-                <span className="text-gray-700">{selectedService}</span>
+                <span className="text-gray-700 text-sm sm:text-base truncate pr-2">
+                  {selectedService}
+                </span>
                 <ChevronDown
                   size={18}
-                  className={`transition-transform ${
+                  className={`transition-transform flex-shrink-0 ${
                     isServiceOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -212,7 +229,7 @@ export default function ContractEstimate() {
 
               {/* Dropdown Menu */}
               {isServiceOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 max-h-60 overflow-y-auto">
                   {services.map((service) => (
                     <button
                       key={service}
@@ -221,7 +238,7 @@ export default function ContractEstimate() {
                         setIsServiceOpen(false);
                         setErrors((prev) => ({ ...prev, service: "" }));
                       }}
-                      className="w-full text-left px-3 py-2 hover:bg-blue-50 transition"
+                      className="w-full text-left px-3 py-2 hover:bg-blue-50 transition text-sm sm:text-base"
                     >
                       {service}
                     </button>
@@ -235,7 +252,7 @@ export default function ContractEstimate() {
           </div>
 
           {/* Cleaning area */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Cleaning area (m²) *
             </label>
@@ -247,7 +264,7 @@ export default function ContractEstimate() {
                 setErrors((prev) => ({ ...prev, squareMeters: "" }));
               }}
               placeholder=""
-              className={`w-full h-10 border rounded px-3 ${
+              className={`w-full h-10 border rounded px-3 text-sm sm:text-base ${
                 errors.squareMeters ? "border-red-500" : "border-gray-300"
               }`}
             />
@@ -257,7 +274,7 @@ export default function ContractEstimate() {
           </div>
 
           {/* Cycle */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Cycle *
             </label>
@@ -266,12 +283,12 @@ export default function ContractEstimate() {
                 onClick={() => setIsCycleOpen(!isCycleOpen)}
                 className="w-full h-10 border border-gray-300 rounded px-3 flex items-center justify-between bg-white hover:bg-gray-50 transition"
               >
-                <span className="text-gray-700">
+                <span className="text-gray-700 text-sm sm:text-base truncate pr-2">
                   {cycles.find((c) => c.value === frequency)?.label || "Select cycle"}
                 </span>
                 <ChevronDown
                   size={18}
-                  className={`transition-transform ${
+                  className={`transition-transform flex-shrink-0 ${
                     isCycleOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -279,7 +296,7 @@ export default function ContractEstimate() {
 
               {/* Dropdown Menu */}
               {isCycleOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 max-h-60 overflow-y-auto">
                   {cycles.map((cycle) => (
                     <button
                       key={cycle.value}
@@ -287,7 +304,7 @@ export default function ContractEstimate() {
                         setFrequency(cycle.value as typeof frequency);
                         setIsCycleOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2 hover:bg-blue-50 transition"
+                      className="w-full text-left px-3 py-2 hover:bg-blue-50 transition text-sm sm:text-base"
                     >
                       {cycle.label}
                     </button>
@@ -298,7 +315,7 @@ export default function ContractEstimate() {
           </div>
 
           {/* Company name */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Company name *
             </label>
@@ -310,7 +327,7 @@ export default function ContractEstimate() {
                 setErrors((prev) => ({ ...prev, companyName: "" }));
               }}
               placeholder=""
-              className={`w-full h-10 border rounded px-3 ${
+              className={`w-full h-10 border rounded px-3 text-sm sm:text-base ${
                 errors.companyName ? "border-red-500" : "border-gray-300"
               }`}
             />
@@ -320,9 +337,9 @@ export default function ContractEstimate() {
           </div>
 
           {/* Place of execution, postal code */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Place of execution, postal code *
+              Postal code *
             </label>
             <input
               type="text"
@@ -332,7 +349,7 @@ export default function ContractEstimate() {
                 setErrors((prev) => ({ ...prev, placeOfExecution: "" }));
               }}
               placeholder=""
-              className={`w-full h-10 border rounded px-3 ${
+              className={`w-full h-10 border rounded px-3 text-sm sm:text-base ${
                 errors.placeOfExecution ? "border-red-500" : "border-gray-300"
               }`}
             />
@@ -342,7 +359,7 @@ export default function ContractEstimate() {
           </div>
 
           {/* Contact person */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Contact person *
             </label>
@@ -354,7 +371,7 @@ export default function ContractEstimate() {
                 setErrors((prev) => ({ ...prev, contactPerson: "" }));
               }}
               placeholder=""
-              className={`w-full h-10 border rounded px-3 ${
+              className={`w-full h-10 border rounded px-3 text-sm sm:text-base ${
                 errors.contactPerson ? "border-red-500" : "border-gray-300"
               }`}
             />
@@ -364,7 +381,7 @@ export default function ContractEstimate() {
           </div>
 
           {/* Phone */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               phone
             </label>
@@ -373,12 +390,12 @@ export default function ContractEstimate() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder=""
-              className="w-full h-10 border border-gray-300 rounded px-3"
+              className="w-full h-10 border border-gray-300 rounded px-3 text-sm sm:text-base"
             />
           </div>
 
           {/* Email */}
-          <div className="col-span-2">
+          <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Email *
             </label>
@@ -390,7 +407,7 @@ export default function ContractEstimate() {
                 setErrors((prev) => ({ ...prev, email: "" }));
               }}
               placeholder=""
-              className={`w-full h-10 border rounded px-3 ${
+              className={`w-full h-10 border rounded px-3 text-sm sm:text-base ${
                 errors.email ? "border-red-500" : "border-gray-300"
               }`}
             />
@@ -400,7 +417,7 @@ export default function ContractEstimate() {
           </div>
 
           {/* Rooms */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Rooms
             </label>
@@ -408,12 +425,12 @@ export default function ContractEstimate() {
               type="number"
               value={rooms}
               onChange={(e) => setRooms(Number(e.target.value))}
-              className="w-full h-10 border border-gray-300 rounded px-3"
+              className="w-full h-10 border border-gray-300 rounded px-3 text-sm sm:text-base"
             />
           </div>
 
           {/* Windows */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Windows
             </label>
@@ -421,12 +438,12 @@ export default function ContractEstimate() {
               type="number"
               value={windows}
               onChange={(e) => setWindows(Number(e.target.value))}
-              className="w-full h-10 border border-gray-300 rounded px-3"
+              className="w-full h-10 border border-gray-300 rounded px-3 text-sm sm:text-base"
             />
           </div>
 
           {/* Bathrooms */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Bathrooms
             </label>
@@ -434,12 +451,12 @@ export default function ContractEstimate() {
               type="number"
               value={bathrooms}
               onChange={(e) => setBathrooms(Number(e.target.value))}
-              className="w-full h-10 border border-gray-300 rounded px-3"
+              className="w-full h-10 border border-gray-300 rounded px-3 text-sm sm:text-base"
             />
           </div>
 
           {/* Cleaning Type */}
-          <div>
+          <div className="md:col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Cleaning Type
             </label>
@@ -448,12 +465,12 @@ export default function ContractEstimate() {
                 onClick={() => setIsCleaningTypeOpen(!isCleaningTypeOpen)}
                 className="w-full h-10 border border-gray-300 rounded px-3 flex items-center justify-between bg-white hover:bg-gray-50 transition"
               >
-                <span className="text-gray-700">
+                <span className="text-gray-700 text-sm sm:text-base truncate pr-2">
                   {cleaningTypes.find((c) => c.value === cleaningType)?.label || "Select type"}
                 </span>
                 <ChevronDown
                   size={18}
-                  className={`transition-transform ${
+                  className={`transition-transform flex-shrink-0 ${
                     isCleaningTypeOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -461,7 +478,7 @@ export default function ContractEstimate() {
 
               {/* Dropdown Menu */}
               {isCleaningTypeOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-10 max-h-60 overflow-y-auto">
                   {cleaningTypes.map((type) => (
                     <button
                       key={type.value}
@@ -469,7 +486,7 @@ export default function ContractEstimate() {
                         setCleaningType(type.value as typeof cleaningType);
                         setIsCleaningTypeOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2 hover:bg-blue-50 transition"
+                      className="w-full text-left px-3 py-2 hover:bg-blue-50 transition text-sm sm:text-base"
                     >
                       {type.label}
                     </button>
@@ -480,7 +497,7 @@ export default function ContractEstimate() {
           </div>
 
           {/* Upload documents / images */}
-          <div className="col-span-2">
+          <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Upload documents / images
             </label>
@@ -496,11 +513,11 @@ export default function ContractEstimate() {
                 htmlFor="file-upload"
                 className="w-full h-10 border border-gray-300 rounded px-3 flex items-center justify-between bg-white hover:bg-gray-50 transition cursor-pointer"
               >
-                <span className="text-gray-500">
+                <span className="text-gray-500 text-sm sm:text-base truncate pr-2">
                   {uploadedFile ? uploadedFile.name : "Select file"}
                 </span>
                 <svg
-                  className="w-5 h-5 text-gray-400"
+                  className="w-5 h-5 text-gray-400 flex-shrink-0"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -517,7 +534,7 @@ export default function ContractEstimate() {
           </div>
 
           {/* Consent checkbox */}
-          <div className="col-span-2">
+          <div className="md:col-span-2">
             <label className="flex items-start gap-2 text-sm text-gray-600">
               <input
                 type="checkbox"
@@ -526,7 +543,7 @@ export default function ContractEstimate() {
                   setConsentChecked(e.target.checked);
                   setErrors((prev) => ({ ...prev, consent: "" }));
                 }}
-                className={`mt-1 ${errors.consent ? "ring-2 ring-red-500" : ""}`}
+                className={`mt-1 flex-shrink-0 ${errors.consent ? "ring-2 ring-red-500" : ""}`}
               />
               <span>
                 I consent to the collection of my data for the purpose of
@@ -543,10 +560,10 @@ export default function ContractEstimate() {
           </div>
 
           {/* Submit Button */}
-          <div className="col-span-2 mt-4">
+          <div className="md:col-span-2 mt-4">
             <button
               onClick={handleSubmit}
-              className="w-full bg-[#7CB342] hover:bg-[#6da036] text-white font-semibold py-3 rounded transition"
+              className="w-full bg-[#7CB342] hover:bg-[#6da036] text-white font-semibold py-3 rounded transition text-sm sm:text-base"
             >
               YES, I WANT A QUOTE!
             </button>
@@ -555,7 +572,7 @@ export default function ContractEstimate() {
 
         {/* Footer Note */}
         <div className="text-center text-gray-600 mt-8 opacity-80">
-          <p className="text-sm">
+          <p className="text-xs sm:text-sm px-4">
             All prices include tax • Eco-friendly cleaning products included
           </p>
         </div>
